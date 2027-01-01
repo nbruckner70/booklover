@@ -1,4 +1,4 @@
-const APP_CACHE = 'booklover-app-v21';
+const APP_CACHE = 'booklover-app-v22';
 const COVER_CACHE = 'lesestapel-covers';
 
 const ASSETS = [
@@ -22,6 +22,7 @@ const ASSETS = [
   './js/views/library.js',
   './js/views/series.js',
   './js/views/reading.js',
+  './js/views/years.js',
   './js/views/random.js',
   './js/views/settings.js',
   './js/dialogs/edit.js',
