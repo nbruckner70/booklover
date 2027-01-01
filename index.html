@@ -43,6 +43,12 @@
 
   <!-- Reading -->
   <section class="view" id="v-reading">
+    <div class="seg read-tabs" id="readTabs" role="group" aria-label="Ansicht">
+      <button data-tab="log" aria-pressed="true">Lesetagebuch</button>
+      <button data-tab="years" aria-pressed="false">Jahre</button>
+    </div>
+    <div id="yearShelves" hidden></div>
+    <div id="readLog">
     <form class="log-form" id="logForm">
       <div class="row">
         <label class="page">Von Seite<input id="logFrom" type="number" inputmode="numeric" min="1" placeholder="z. B. 41"></label>
@@ -65,6 +71,7 @@
     </div>
     <div class="cal" id="cal"></div>
     <div class="day-detail" id="dayDetail"></div>
+    </div>
   </section>
 
   <!-- Random pick -->
@@ -157,11 +164,12 @@
   <div class="sheet-body">
     <fieldset>
       <legend>Status</legend>
-      <div class="seg" id="statusFilter" role="group" aria-label="Status">
+      <div class="seg status" id="statusFilter" role="group" aria-label="Status">
         <button data-s="all" aria-pressed="true">Alle</button>
         <button data-s="unread" aria-pressed="false">Ungelesen</button>
         <button data-s="reading" aria-pressed="false">Lese gerade</button>
         <button data-s="read" aria-pressed="false">Gelesen</button>
+        <button data-s="dnf" aria-pressed="false">Abgebrochen</button>
       </div>
     </fieldset>
     <label id="genreFilterWrap">Genre<select id="genreFilter"></select></label>
@@ -234,10 +242,18 @@
 
     <fieldset>
       <legend>Status</legend>
-      <div class="seg" id="fStatus">
+      <div class="seg status" id="fStatus">
         <button data-s="unread">Ungelesen</button>
         <button data-s="reading">Lese gerade</button>
         <button data-s="read">Gelesen</button>
+        <button data-s="dnf">Abgebrochen</button>
+      </div>
+      <div class="period" id="fPeriod">
+        <div class="row">
+          <label class="grow">Gelesen von<input id="fReadFrom" type="date" min="1900-01-01"></label>
+          <label class="grow" id="fReadToWrap">Gelesen bis<input id="fReadTo" type="date" min="1900-01-01"></label>
+        </div>
+        <p class="hint" id="periodHint"></p>
       </div>
     </fieldset>
 
@@ -266,7 +282,7 @@
       <legend>Listen</legend>
       <div class="chips" id="fLists"></div>
       <div class="row">
-        <input id="fNewList" placeholder="Neue Liste" aria-label="Neue Liste">
+        <input id="fNewList" placeholder="Neue Liste" aria-label="Neue Liste" autocomplete="off">
         <button class="btn" id="fNewListBtn">Anlegen</button>
       </div>
     </fieldset>
@@ -275,7 +291,7 @@
       <legend>Tags</legend>
       <div class="chips" id="fTags"></div>
       <div class="row">
-        <input id="fNewTag" placeholder="Neuer Tag" aria-label="Neuer Tag">
+        <input id="fNewTag" placeholder="Neuer Tag" aria-label="Neuer Tag" autocomplete="off">
         <button class="btn" id="fNewTagBtn">Anlegen</button>
       </div>
     </fieldset>
