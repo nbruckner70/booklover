@@ -220,21 +220,44 @@ export function dayEntries(day, entries, bookTitle) {
 }
 
 /* ---------- Years ---------- */
-// Book spine: thickness follows the page count; height, colour and decoration are derived
-// from title and author, so a book always looks the same.
-function spine(b) {
-  const h = hue(b.title + (b.authors[0] || ''));
-  const mix = hue(b.id + b.title);
-  const pages = parseInt(b.pages) || 350;
-  const width = Math.round(Math.min(50, Math.max(30, 22 + pages / 22)));
-  const height = 128 + mix % 29;
-  const style = `--w:${width}px;--h:${height}px;--c:hsl(${h} ${28 + mix % 18}% ${26 + mix % 11}%)`;
+const FRONT_COLORS = 7; // .front.c0 to .c6 in views.css
+const PLANT = `<svg class="plant" viewBox="0 0 74 116" aria-hidden="true">
+  <path fill="#4FA08F" d="M35 84C20 80 5 62 3 36c19 6 32 24 32 48z"/>
+  <path fill="#8CCDB9" d="M37 84C22 60 22 28 36 2c17 24 17 56 1 82z"/>
+  <path fill="#63B5A2" d="M39 84c-1-26 11-46 32-54 2 25-10 46-32 54z"/>
+  <path fill="none" stroke="#246B5A" stroke-width="1.5" stroke-linecap="round" d="M36 84V22M35 82C28 66 20 54 12 46M39 82c5-16 13-28 23-40"/>
+  <path fill="#F4CB5C" d="M17 82h40l-5 34H22z"/>
+</svg>`;
+
+// "Throne of Glass – Celaenas Geschichte" → title and subtitle
+function splitTitle(title) {
+  const [, main, sub] = title.match(/^(.+?)(?:\s+[-–—]|:)\s+(.+)$/) || [];
+  return main ? [main, sub] : [title, ''];
+}
+
+// Book seen from the front; the height is derived from the book, so it always looks the same
+function bookFront(b, color) {
+  const [title, sub] = splitTitle(b.title);
+  const height = 126 + hue(b.id + b.title) % 15;
   const label = [b.title, b.authors.join(', ')].filter(Boolean).join(' von ');
-  return `<li><button class="spine s${mix % 4}" data-id="${esc(b.id)}" style="${style}" aria-label="${esc(label)}"><span><b>${esc(b.title)}</b></span></button></li>`;
+  return `<li><button class="front c${color}" data-id="${esc(b.id)}" style="--h:${height}px" aria-label="${esc(label)}"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button></li>`;
+}
+
+// Colour of each book: derived from title and author, moved on if a neighbour already has it
+// (beside it, or above it with 3 or 5 books per board)
+function frontColors(books) {
+  const colors = [];
+  books.forEach((b, i) => {
+    let c = hue(b.title + (b.authors[0] || '')) % FRONT_COLORS;
+    while ([1, 3, 5].some(n => colors[i - n] === c)) c = (c + 1) % FRONT_COLORS;
+    colors.push(c);
+  });
+  return colors;
 }
 
 // Bookshelf of one year; emptyText is shown on a shelf without books, hint below the heading
 export function yearShelf(title, books, emptyText, hint = '') {
+  const colors = frontColors(books);
   return `
     <section class="bookcase">
       <header>
@@ -242,6 +265,8 @@ export function yearShelf(title, books, emptyText, hint = '') {
         <span>${books.length} ${books.length === 1 ? 'Buch' : 'Bücher'}</span>
       </header>
       ${hint ? `<p class="case-hint">${esc(hint)}</p>` : ''}
-      ${books.length ? `<ul class="boards">${books.map(spine).join('')}</ul>` : `<p class="boards none">${esc(emptyText)}</p>`}
+      ${books.length
+        ? `<ul class="boards">${books.map((b, i) => bookFront(b, colors[i])).join('')}<li class="plant-place" aria-hidden="true">${PLANT}</li></ul>`
+        : `<div class="boards none"><span>${esc(emptyText)}</span>${PLANT}</div>`}
     </section>`;
 }
