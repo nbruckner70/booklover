@@ -86,11 +86,12 @@ export function seriesTile(key, vols) {
 export function seriesDetail(vols, next) {
   const read = readCount(vols);
   let sub = `${read} von ${vols.length} im Regal gelesen`;
-  if (!next) sub += '. Reihe abgeschlossen';
+  if (!next) sub += read === vols.length ? '. Reihe abgeschlossen' : '';
+  else if (next.status === 'dnf') sub += `. Band ${next.series.nr || '?'} abgebrochen`;
   else if (next.status === 'reading') sub += `. Du liest gerade Band ${next.series.nr || '?'}`;
 
   const rows = vols.map(v => {
-    const isNext = v === next;
+    const isNext = v === next && v.status !== 'dnf';
     const state = isNext && v.status === 'unread' ? 'Als Nächstes dran' : STATUS[v.status];
     return `
       <div class="vol ${v.status} ${isNext ? 'next' : ''}" data-id="${v.id}" role="button" tabindex="0">
@@ -216,4 +217,31 @@ export function dayEntries(day, entries, bookTitle) {
   return `
     <h3>${longDay(day)}${total ? ` · ${pagesText(total)}` : ''}</h3>
     ${entries.length ? `<ul class="entries">${rows}</ul>` : '<p class="hint">An diesem Tag ist nichts eingetragen.</p>'}`;
+}
+
+/* ---------- Years ---------- */
+// Book spine: thickness follows the page count; height, colour and decoration are derived
+// from title and author, so a book always looks the same.
+function spine(b) {
+  const h = hue(b.title + (b.authors[0] || ''));
+  const mix = hue(b.id + b.title);
+  const pages = parseInt(b.pages) || 350;
+  const width = Math.round(Math.min(50, Math.max(30, 22 + pages / 22)));
+  const height = 128 + mix % 29;
+  const style = `--w:${width}px;--h:${height}px;--c:hsl(${h} ${28 + mix % 18}% ${26 + mix % 11}%)`;
+  const label = [b.title, b.authors.join(', ')].filter(Boolean).join(' von ');
+  return `<li><button class="spine s${mix % 4}" data-id="${esc(b.id)}" style="${style}" aria-label="${esc(label)}"><span><b>${esc(b.title)}</b></span></button></li>`;
+}
+
+// Bookshelf of one year; emptyText is shown on a shelf without books, hint below the heading
+export function yearShelf(title, books, emptyText, hint = '') {
+  return `
+    <section class="bookcase">
+      <header>
+        <h2>${esc(title)}</h2>
+        <span>${books.length} ${books.length === 1 ? 'Buch' : 'Bücher'}</span>
+      </header>
+      ${hint ? `<p class="case-hint">${esc(hint)}</p>` : ''}
+      ${books.length ? `<ul class="boards">${books.map(spine).join('')}</ul>` : `<p class="boards none">${esc(emptyText)}</p>`}
+    </section>`;
 }
