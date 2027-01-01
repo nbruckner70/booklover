@@ -59,6 +59,7 @@
 .vol .vn, .vol .vs { display: block; font-size: .78rem; font-weight: 400; color: var(--muted); }
 .vol .vn { margin-bottom: 2px; }
 .vol.read .vs { color: var(--teal); }
+.vol.dnf .vs { color: var(--danger); }
 .vol.reading .vs, .vol.next .vs { color: var(--accent); font-weight: 600; }
 .vol .check { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--teal); color: var(--bg); font-weight: 700; }
 
@@ -116,6 +117,61 @@
 .day-detail h3 { font-size: 1rem; margin: 0 0 6px; color: var(--ink); }
 .entries { list-style: none; margin: 0; padding: 0; }
 .entries li { display: flex; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+
+/* ---------- Years: one bookshelf per year ---------- */
+.read-tabs { margin-bottom: 16px; }
+.bookcase {
+  margin-bottom: 26px; padding: 0 10px; border-radius: 8px; overflow: hidden;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 10px calc(100% - 10px), rgba(0, 0, 0, .18)), var(--wood);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+}
+.bookcase header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 6px; color: #FFF6E8; }
+.bookcase h2 { font: 600 1.5rem/1.1 var(--serif); margin: 0; }
+.bookcase header span { font-size: .9rem; }
+.case-hint { margin: 0; padding: 0 6px 10px; font-size: .85rem; color: #FFF6E8; }
+/* Every row is exactly --row + --board high, so the repeating background puts a board under each row */
+.boards {
+  --row: 172px; --board: 14px;
+  list-style: none; margin: 0; padding: 0 8px;
+  display: flex; flex-wrap: wrap; column-gap: 2px;
+  background: repeating-linear-gradient(
+    rgba(0, 0, 0, .3) 0, transparent 16px, transparent calc(var(--row) - 1px),
+    var(--wood-light) var(--row), var(--wood-light) calc(var(--row) + 3px),
+    var(--wood) calc(var(--row) + 3px), var(--wood) calc(var(--row) + var(--board))
+  ), var(--wood-back);
+  box-shadow: inset 5px 0 8px -4px rgba(0, 0, 0, .5), inset -5px 0 8px -4px rgba(0, 0, 0, .5);
+}
+.boards li { height: var(--row); margin-bottom: var(--board); display: flex; align-items: flex-end; }
+.boards.none {
+  height: calc(var(--row) + var(--board)); padding-bottom: var(--board);
+  align-items: center; justify-content: center; text-align: center; font-size: .9rem; color: var(--wood-text);
+}
+/* The last of several books leans against its neighbour */
+.boards li:last-child:nth-child(n + 3) { padding-left: 15px; }
+.boards li:last-child:nth-child(n + 3) .spine { transform: rotate(-5deg); transform-origin: 0 100%; }
+
+.spine {
+  position: relative; width: var(--w); height: var(--h); padding: 0; border: 0; border-radius: 3px 3px 1px 1px; color: #FFF9EE;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .35), rgba(255, 255, 255, .16) 22%, transparent 50%, rgba(0, 0, 0, .3)), var(--c);
+  box-shadow: 1px 0 3px rgba(0, 0, 0, .35);
+}
+.spine:active { filter: brightness(1.25); }
+/* The title runs from bottom to top, as usual on German books */
+.spine span {
+  position: absolute; left: 0; top: 100%; width: var(--h); height: var(--w); padding: 0 17px;
+  display: flex; align-items: center; transform: rotate(-90deg); transform-origin: 0 0;
+}
+.spine b {
+  flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  font: 600 .7rem/1.15 var(--serif); text-align: center; overflow-wrap: break-word; hyphens: auto;
+}
+/* Decoration: gold lines, pale bands, a single line or plain */
+.spine::before, .spine::after { content: ''; position: absolute; left: 0; right: 0; height: 5px; }
+.spine::before { top: 7px; }
+.spine::after { bottom: 7px; }
+.spine.s0::before, .spine.s0::after { border: solid #D9B65F; border-width: 1px 0; }
+.spine.s1::before, .spine.s1::after { background: rgba(255, 249, 238, .55); }
+.spine.s2::before { background: #D9B65F; height: 2px; }
 
 /* ---------- Random pick: the drawn book ---------- */
 .pick { text-align: center; padding: 20px 0 16px; overflow-x: clip; } /* paper flying away must not cause sideways scrolling */

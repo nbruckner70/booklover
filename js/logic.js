@@ -1,6 +1,7 @@
 // Pure logic without UI – so it can be tested on its own.
 
-export const STATUS = { unread: 'Ungelesen', reading: 'Lese gerade', read: 'Gelesen' };
+// dnf = did not finish
+export const STATUS = { unread: 'Ungelesen', reading: 'Lese gerade', read: 'Gelesen', dnf: 'Abgebrochen' };
 
 /* ---------- ISBN ---------- */
 export function cleanIsbn(s) {
@@ -74,8 +75,11 @@ export function booksOfSeries(books, key) {
 }
 
 // The next book of a series = the lowest volume not read yet.
+// An abandoned volume stops the series there, unless a later volume was started or read anyway.
 export function nextOfSeries(books, key) {
-  return booksOfSeries(books, key).find(b => b.status !== 'read') || null;
+  const vols = booksOfSeries(books, key);
+  const skipped = i => vols[i].status === 'dnf' && vols.slice(i + 1).some(v => v.status === 'read' || v.status === 'reading');
+  return vols.find((b, i) => b.status !== 'read' && !skipped(i)) || null;
 }
 
 /* ---------- Filters ---------- */
@@ -118,6 +122,7 @@ export function genresOf(books) {
 // – unread standalone books
 // – per series only the next unread volume
 // – while you are reading a volume of a series, nothing from that series
+// – nothing from a series you abandoned (see nextOfSeries)
 // label: see matchesLabel; genres: see matchesAnyGenre
 export function drawCandidates(books, label = '', genres = []) {
   const out = [];
@@ -176,4 +181,61 @@ export function readingStreak(byDay, today = new Date()) {
   let n = 0;
   while (byDay[isoDay(d)]) { n++; d.setDate(d.getDate() - 1); }
   return n;
+}
+
+/* ---------- Reading period ---------- */
+// Only read and abandoned books have an end date
+export const isFinished = status => status === 'read' || status === 'dnf';
+
+// Reading period { from, to } after a status change. book: the book as saved, status: the new status,
+// dates: the period entered so far. Dates already entered are kept where they still make sense.
+export function datesForStatus(book, status, dates, today = isoDay()) {
+  if (status === book.status) return { from: book.readFrom, to: book.readTo }; // switched back: as before
+  if (status === 'unread') return { from: '', to: '' };
+  if (status === 'reading') {
+    const again = book.status === 'read'; // reading it again starts a new period
+    return { from: (!again && dates.from) || today, to: '' };
+  }
+  return { from: dates.from, to: dates.to || today };
+}
+
+/* ---------- Years ---------- */
+// Year of the latest reading entry for a book, or ''
+export function lastLoggedYear(entries, bookId) {
+  let last = '';
+  for (const e of entries) if (e.book === bookId && e.date > last) last = e.date;
+  return last ? Number(last.slice(0, 4)) : '';
+}
+
+// Year in which a book was read: year of the end date. Books without one fall back to the year entered
+// in version 1.7/1.8 (readYear), then to the reading tracker; '' = unknown
+export function yearRead(book, entries) {
+  if (book.status !== 'read') return '';
+  if (book.readTo) return Number(book.readTo.slice(0, 4));
+  return book.readYear || lastLoggedYear(entries, book.id);
+}
+
+// Order on the shelf: by author's last name, volumes of a series next to each other
+const lastName = b => (b.authors[0] || '').trim().split(/\s+/).pop();
+function byShelf(a, b) {
+  const na = seriesNr(a), nb = seriesNr(b);
+  return lastName(a).localeCompare(lastName(b), 'de')
+    || seriesKey(a).localeCompare(seriesKey(b), 'de')
+    || (na === nb ? 0 : na - nb)
+    || a.title.localeCompare(b.title, 'de');
+}
+
+// All read books grouped by year, newest year first; unknown = read books without a year
+export function booksByYear(books, entries) {
+  const groups = new Map();
+  const unknown = [];
+  for (const b of books) {
+    if (b.status !== 'read') continue;
+    const year = yearRead(b, entries);
+    if (!year) { unknown.push(b); continue; }
+    if (!groups.has(year)) groups.set(year, []);
+    groups.get(year).push(b);
+  }
+  const years = [...groups].map(([year, list]) => ({ year, books: list.sort(byShelf) })).sort((a, b) => b.year - a.year);
+  return { years, unknown: unknown.sort(byShelf) };
 }

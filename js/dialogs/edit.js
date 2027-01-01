@@ -1,7 +1,7 @@
 // "Edit book" dialog (also used for new books).
 import { $, $$, esc, toast, emit } from '../ui.js';
 import { store, save, addList, addTag } from '../store.js';
-import { cleanIsbn, seriesKey, seriesNr, booksOfSeries, genresOf } from '../logic.js';
+import { cleanIsbn, seriesKey, seriesNr, booksOfSeries, genresOf, yearRead, isoDay, isFinished, datesForStatus } from '../logic.js';
 import { cover, coverSources, chip, ratingText } from '../templates.js';
 import { LOCAL, NO_COVER, prepareImage, putCover, deleteCover } from '../covers.js';
 
@@ -30,6 +30,27 @@ function refreshGenreNames() {
 
 function renderStatus() {
   $$('#fStatus button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === selStatus));
+  $('#fPeriod').hidden = selStatus === 'unread';
+  $('#fReadToWrap').hidden = !isFinished(selStatus);
+  renderPeriodHint();
+}
+
+// Without an end date: tell on which shelf of the years overview the book stands
+function renderPeriodHint() {
+  const show = selStatus === 'read' && !field('fReadTo').value;
+  const year = show && yearRead({ ...editing, status: 'read', readTo: '' }, store.db.reading);
+  $('#periodHint').hidden = !show;
+  $('#periodHint').textContent = `Ohne Bis-Datum steht das Buch in der Jahresübersicht unter „${year || 'Ohne Jahr'}“.`;
+}
+
+// Changing the status fills in the reading period; both dates can still be edited
+function setStatus(status) {
+  if (status === selStatus) return;
+  const dates = datesForStatus(editing, status, { from: field('fReadFrom').value, to: field('fReadTo').value });
+  field('fReadFrom').value = dates.from;
+  field('fReadTo').value = dates.to;
+  selStatus = status;
+  renderStatus();
 }
 
 function renderRating() {
@@ -77,8 +98,13 @@ export function openEdit(id, fresh) {
   field('fIsbn').value = b.isbn;
   field('fYear').value = b.year;
   field('fPages').value = b.pages;
+  field('fReadFrom').value = b.readFrom;
+  field('fReadTo').value = b.readTo;
+  field('fReadFrom').max = field('fReadTo').max = isoDay();
   field('fCover').value = b.cover === LOCAL || b.cover === NO_COVER ? '' : b.cover;
   field('fNotes').value = b.notes;
+  // Leftovers from the previous book or values restored by the browser after a reload
+  field('fNewList').value = field('fNewTag').value = '';
 
   selLists = new Set(b.lists);
   selTags = new Set(b.tags);
@@ -149,6 +175,16 @@ async function saveBook() {
   const b = editing;
   const title = field('fTitle').value.trim();
   if (!title) { toast('Bitte einen Titel eintragen.'); field('fTitle').focus(); return; }
+  const readFrom = selStatus === 'unread' ? '' : field('fReadFrom').value;
+  const readTo = isFinished(selStatus) ? field('fReadTo').value : '';
+  const shown = [selStatus !== 'unread' && 'fReadFrom', isFinished(selStatus) && 'fReadTo'].filter(Boolean);
+  const invalid = shown.find(id => !field(id).validity.valid); // incomplete, in the future or before 1900
+  if (invalid) { toast('Bitte ein gültiges Datum bis heute eintragen.'); field(invalid).focus(); return; }
+  if (readFrom && readTo && readTo < readFrom) {
+    toast('„Gelesen bis“ darf nicht vor „Gelesen von“ liegen.');
+    field('fReadTo').focus();
+    return;
+  }
 
   const seriesName = field('fSeries').value.trim();
   Object.assign(b, {
@@ -161,6 +197,9 @@ async function saveBook() {
     pages: field('fPages').value.trim(),
     notes: field('fNotes').value,
     status: selStatus,
+    readFrom,
+    readTo,
+    readYear: selStatus === 'read' && !readTo ? b.readYear : '',
     rating: selRating,
     lists: [...selLists],
     tags: [...selTags]
@@ -209,7 +248,7 @@ export function initEdit() {
   $('#dlgEdit').addEventListener('close', clearPreviewUrl);
   $('#fStatus').addEventListener('click', e => {
     const b = e.target.closest('button');
-    if (b) { selStatus = b.dataset.s; renderStatus(); }
+    if (b) setStatus(b.dataset.s);
   });
   $('#fLists').addEventListener('click', e => {
     const c = e.target.closest('.chip');
@@ -228,6 +267,7 @@ export function initEdit() {
     if (t) { selTags.add(t); field('fNewTag').value = ''; renderChips(); }
   });
   field('fSeries').addEventListener('input', updateSeriesHint);
+  field('fReadTo').addEventListener('input', renderPeriodHint);
   $('#saveBtn').addEventListener('click', saveBook);
   $('#delBtn').addEventListener('click', deleteBook);
 }

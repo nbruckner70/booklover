@@ -8,6 +8,9 @@ export const QUICK_KEY = 'lesestapel-quick';
 
 export const store = { db: null };
 
+// Reading period: "YYYY-MM-DD" or ''
+const dayOrEmpty = s => /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+
 // Rating: 0 = none, otherwise 0.5 to 5 in half steps
 export function clampRating(r) {
   const n = Math.round(parseFloat(r) * 2) / 2;
@@ -23,7 +26,7 @@ export function blankDb() {
 export function newBook(data = {}) {
   return {
     id: uid(), isbn: '', title: '', authors: [], genre: '', cover: '', year: '', pages: '', notes: '',
-    status: 'unread', rating: 0, lists: [], tags: [], series: null, added: Date.now(),
+    status: 'unread', readFrom: '', readTo: '', readYear: '', rating: 0, lists: [], tags: [], series: null, added: Date.now(),
     ...data
   };
 }
@@ -45,6 +48,9 @@ export function normalize(d) {
     pages: b.pages || '',
     notes: b.notes || '',
     status: STATUS[b.status] ? b.status : 'unread',
+    readFrom: dayOrEmpty(b.readFrom),
+    readTo: dayOrEmpty(b.readTo),
+    readYear: parseInt(b.readYear) || '', // from version 1.7/1.8, only used while readTo is empty
     rating: clampRating(b.rating),
     lists: b.lists || [],
     tags: b.tags || [],

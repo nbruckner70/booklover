@@ -1,8 +1,12 @@
 // "Lesen" (reading) view: log pages read (from–to) per day and see them in a month calendar.
-import { $, toast } from '../ui.js';
+// The second tab "Jahre" shows the books read per year (see years.js).
+import { $, $$, toast } from '../ui.js';
 import { store, addReading, deleteReading } from '../store.js';
 import { isoDay, pagesByDay, monthGrid, readingStreak, lastLoggedBook } from '../logic.js';
 import { calendar, readingStats, dayEntries, longDay, monthTitle, pickedBook, bookHits } from '../templates.js';
+import { initYears, renderYears } from './years.js';
+
+let tab = 'log'; // 'log' or 'years'
 
 let year = new Date().getFullYear(), month = new Date().getMonth(); // month shown
 let selected = isoDay();  // tapped day
@@ -63,6 +67,12 @@ function pickBook(id) {
 }
 
 export function renderReading() {
+  $$('#readTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === tab));
+  $('#readLog').hidden = tab !== 'log';
+  $('#yearShelves').hidden = tab !== 'years';
+  $('#count').textContent = ''; // the years tab sets its own counter
+  if (tab === 'years') { renderYears(); return; }
+
   const today = isoDay();
   const entries = store.db.reading;
   const byDay = pagesByDay(entries);
@@ -117,6 +127,13 @@ function submit(e) {
 }
 
 export function initReading() {
+  initYears();
+  $('#readTabs').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    tab = btn.dataset.tab;
+    renderReading();
+  });
   $('#logForm').addEventListener('submit', submit);
   $('#logBookQ').addEventListener('input', renderBookPick);
   $('#logBookQ').addEventListener('keydown', e => {
