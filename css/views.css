@@ -121,57 +121,52 @@
 /* ---------- Years: one bookshelf per year ---------- */
 .read-tabs { margin-bottom: 16px; }
 .bookcase {
-  margin-bottom: 26px; padding: 0 10px; border-radius: 8px; overflow: hidden;
-  background: linear-gradient(90deg, rgba(0, 0, 0, .18), transparent 10px calc(100% - 10px), rgba(0, 0, 0, .18)), var(--wood);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+  margin-bottom: 26px; padding: 18px 8px 14px; border-radius: 8px;
+  background: var(--shelf); color: var(--shelf-text); font-family: var(--condensed);
 }
-.bookcase header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 6px; color: #FFF6E8; }
-.bookcase h2 { font: 600 1.5rem/1.1 var(--serif); margin: 0; }
-.bookcase header span { font-size: .9rem; }
-.case-hint { margin: 0; padding: 0 6px 10px; font-size: .85rem; color: #FFF6E8; }
+.bookcase header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 0 10px; }
+.bookcase h2 { font: 700 2.2rem/1.1 var(--condensed); margin: 0; }
+.bookcase header span { font-size: 1rem; }
+.case-hint { margin: 0; padding: 8px 10px 0; font-size: .9rem; }
 /* Every row is exactly --row + --board high, so the repeating background puts a board under each row */
 .boards {
-  --row: 172px; --board: 14px;
+  --row: 152px; --board: 6px;
   list-style: none; margin: 0; padding: 0 8px;
-  display: flex; flex-wrap: wrap; column-gap: 2px;
-  background: repeating-linear-gradient(
-    rgba(0, 0, 0, .3) 0, transparent 16px, transparent calc(var(--row) - 1px),
-    var(--wood-light) var(--row), var(--wood-light) calc(var(--row) + 3px),
-    var(--wood) calc(var(--row) + 3px), var(--wood) calc(var(--row) + var(--board))
-  ), var(--wood-back);
-  box-shadow: inset 5px 0 8px -4px rgba(0, 0, 0, .5), inset -5px 0 8px -4px rgba(0, 0, 0, .5);
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: calc(var(--row) + var(--board)); column-gap: 10px;
+  background: repeating-linear-gradient(transparent 0 var(--row), var(--shelf-board) var(--row) calc(var(--row) + var(--board)));
 }
-.boards li { height: var(--row); margin-bottom: var(--board); display: flex; align-items: flex-end; }
-.boards.none {
-  height: calc(var(--row) + var(--board)); padding-bottom: var(--board);
-  align-items: center; justify-content: center; text-align: center; font-size: .9rem; color: var(--wood-text);
-}
-/* The last of several books leans against its neighbour */
-.boards li:last-child:nth-child(n + 3) { padding-left: 15px; }
-.boards li:last-child:nth-child(n + 3) .spine { transform: rotate(-5deg); transform-origin: 0 100%; }
+.boards li { display: flex; align-items: flex-end; padding-bottom: var(--board); }
+.boards.none { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.boards.none .plant { align-self: end; margin-bottom: var(--board); }
 
-.spine {
-  position: relative; width: var(--w); height: var(--h); padding: 0; border: 0; border-radius: 3px 3px 1px 1px; color: #FFF9EE;
-  background: linear-gradient(90deg, rgba(0, 0, 0, .35), rgba(255, 255, 255, .16) 22%, transparent 50%, rgba(0, 0, 0, .3)), var(--c);
-  box-shadow: 1px 0 3px rgba(0, 0, 0, .35);
+/* Book seen from the front: coloured spine on the left, title at the top */
+.front {
+  width: 100%; height: var(--h); padding: 10px 6px 6px 10px; overflow: hidden;
+  display: flex; flex-direction: column; text-align: left;
+  border: 0; border-left: 5px solid var(--edge); border-radius: 2px 4px 4px 2px;
+  background: var(--paper); color: var(--print);
 }
-.spine:active { filter: brightness(1.25); }
-/* The title runs from bottom to top, as usual on German books */
-.spine span {
-  position: absolute; left: 0; top: 100%; width: var(--h); height: var(--w); padding: 0 17px;
-  display: flex; align-items: center; transform: rotate(-90deg); transform-origin: 0 0;
+.front:active { filter: brightness(1.1); }
+.front b, .front small { flex: none; max-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: break-word; hyphens: auto; }
+.front b { font-size: .95rem; font-weight: 700; line-height: 1.15; -webkit-line-clamp: 6; }
+.front b:not(:last-child) { -webkit-line-clamp: 4; }
+.front small { margin-top: 3px; font-size: .8rem; line-height: 1.2; -webkit-line-clamp: 2; }
+.front.c0 { --paper: #D2E6F4; --edge: #2F6FA5; --print: #132A47; }
+.front.c1 { --paper: #F4CB5C; --edge: #B5452F; --print: #132A47; }
+.front.c2 { --paper: #F29C86; --edge: #FBEBD8; --print: #132A47; }
+.front.c3 { --paper: #246B5A; --edge: #F4CB5C; --print: #FFFFFF; }
+.front.c4 { --paper: #2F6FA5; --edge: #D2E6F4; --print: #FFFFFF; }
+.front.c5 { --paper: #A0D5C3; --edge: #2F6FA5; --print: #132A47; }
+.front.c6 { --paper: #B5452F; --edge: #F4CB5C; --print: #FFFFFF; }
+
+/* The plant stands at the end of the last board, if there is room */
+.boards .plant-place { grid-column-end: -1; justify-content: center; }
+.plant { display: block; width: 74px; height: 116px; }
+@media (max-width: 599px) { .boards li:nth-child(3n) + .plant-place { display: none; } }
+@media (min-width: 600px) {
+  .boards:not(.none) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .boards li:nth-child(5n) + .plant-place { display: none; }
 }
-.spine b {
-  flex: 1; min-width: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  font: 600 .7rem/1.15 var(--serif); text-align: center; overflow-wrap: break-word; hyphens: auto;
-}
-/* Decoration: gold lines, pale bands, a single line or plain */
-.spine::before, .spine::after { content: ''; position: absolute; left: 0; right: 0; height: 5px; }
-.spine::before { top: 7px; }
-.spine::after { bottom: 7px; }
-.spine.s0::before, .spine.s0::after { border: solid #D9B65F; border-width: 1px 0; }
-.spine.s1::before, .spine.s1::after { background: rgba(255, 249, 238, .55); }
-.spine.s2::before { background: #D9B65F; height: 2px; }
 
 /* ---------- Random pick: the drawn book ---------- */
 .pick { text-align: center; padding: 20px 0 16px; overflow-x: clip; } /* paper flying away must not cause sideways scrolling */
