@@ -1,4 +1,4 @@
-const APP_CACHE = 'booklover-app-v22';
+const APP_CACHE = 'booklover-app-v23';
 const COVER_CACHE = 'lesestapel-covers';
 
 const ASSETS = [

@@ -23,7 +23,7 @@ export function renderYears() {
 
 export function initYears() {
   $('#yearShelves').addEventListener('click', e => {
-    const spine = e.target.closest('[data-id]');
-    if (spine) openEdit(spine.dataset.id);
+    const book = e.target.closest('[data-id]');
+    if (book) openEdit(book.dataset.id);
   });
 }

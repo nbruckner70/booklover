@@ -14,14 +14,14 @@
   --star-empty:  light-dark(#D3D6CF, #3A4354);
   --gift-paper:  light-dark(#1F2A44, #2B3A5E);
   --gift-ribbon: light-dark(#F3EBDD, #F3EBDD);
-  /* Bookshelf: frame and boards, highlight on their edge, back wall, text on the back wall */
-  --wood:        light-dark(#8A5A35, #4E3422);
-  --wood-light:  light-dark(#B07B4E, #6B4A32);
-  --wood-back:   light-dark(#E3CDB1, #241A14);
-  --wood-text:   light-dark(#5A3A20, #C9B299);
+  /* Bookshelf: back wall, boards, text on the back wall; the same in both themes */
+  --shelf:       #132A47;
+  --shelf-board: #5C89B8;
+  --shelf-text:  #FFFFFF;
 
   --serif: "Noto Serif", "Source Serif 4", Georgia, "Times New Roman", serif;
   --sans: system-ui, Roboto, "Segoe UI", Helvetica, Arial, sans-serif;
+  --condensed: "Roboto Condensed", sans-serif-condensed, "Avenir Next Condensed", "Bahnschrift Condensed", Bahnschrift, "Arial Narrow", var(--sans);
 
   --nav-h: 64px;
 }
