@@ -1,7 +1,7 @@
 // "Zufall" (random) view: draws the next book, respecting series order.
 import { $, toast, emit } from '../ui.js';
 import { store, save } from '../store.js';
-import { drawCandidates, genresOf, seriesKey, seriesNr, booksOfSeries } from '../logic.js';
+import { datesForStatus, drawCandidates, genresOf, seriesKey, seriesNr, booksOfSeries } from '../logic.js';
 import { giftCard, pickCard, checkOption } from '../templates.js';
 import { fillLabelSelect } from './library.js';
 import { openEdit } from '../dialogs/edit.js';
@@ -116,7 +116,8 @@ export function initRandom() {
     const action = e.target.closest('[data-action]')?.dataset.action;
     if (!action || !currentPick) return;
     if (action === 'start') {
-      currentPick.status = 'reading';
+      const { from, to } = datesForStatus(currentPick, 'reading', { from: '', to: '' });
+      Object.assign(currentPick, { status: 'reading', readFrom: from, readTo: to });
       save();
       toast(`„${currentPick.title}“ steht jetzt auf „Lese gerade“`);
       emit('changed');
